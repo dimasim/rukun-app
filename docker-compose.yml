@@ -20,7 +20,7 @@ services:
     environment:
       DATABASE_URL: postgresql://rukunapp:${POSTGRES_PASSWORD}@postgres:5432/rukunapp
       JWT_SECRET: ${JWT_SECRET}
-      FRONTEND_URL: ${FRONTEND_URL:-http://localhost}
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:${FRONTEND_PORT:-8080}}
       NODE_ENV: production
     depends_on:
       postgres:
@@ -32,7 +32,7 @@ services:
       context: .
       dockerfile: docker/frontend.Dockerfile
     ports:
-      - "80:80"
+      - "${FRONTEND_PORT:-8080}:80"
     depends_on:
       - backend
     restart: unless-stopped

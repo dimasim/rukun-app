@@ -6,7 +6,7 @@ services:
       POSTGRES_USER: rukunapp
       POSTGRES_PASSWORD: dev_password
     ports:
-      - "5432:5432"
+      - "${POSTGRES_PORT:-5432}:5432"
     volumes:
       - postgres_dev_data:/var/lib/postgresql/data
     healthcheck:
@@ -29,7 +29,7 @@ services:
       FRONTEND_URL: http://localhost:5173
       NODE_ENV: development
     ports:
-      - "3001:3001"
+      - "${BACKEND_PORT:-3001}:3001"
     depends_on:
       postgres:
         condition: service_healthy
