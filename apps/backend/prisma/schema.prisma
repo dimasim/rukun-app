@@ -1,0 +1,144 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  WARGA
+  SEKRETARIS
+  BENDAHARA
+  KETUA_RT
+  SEKSI
+}
+
+enum StatusPengajuan {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum JenisPengajuan {
+  UPDATE_DATA
+  BAYAR_IURAN
+  DAFTAR_USAHA
+  SURAT_PENGANTAR
+  PENGADUAN
+  VERIFIKASI_AKUN
+}
+
+model KK {
+  id        String    @id @default(cuid())
+  noKK      String    @unique
+  alamat    String
+  anggota   Anggota[]
+  kas       Kas[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
+
+model Anggota {
+  id             String   @id @default(cuid())
+  nik            String   @unique
+  nama           String
+  statusKeluarga String
+  tanggalLahir   DateTime
+  kk             KK       @relation(fields: [kkId], references: [id])
+  kkId           String
+  user           User?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model User {
+  id           String       @id @default(cuid())
+  nik          String       @unique
+  password     String
+  role         Role         @default(WARGA)
+  anggota      Anggota      @relation(fields: [nik], references: [nik])
+  pengajuan    Pengajuan[]
+  notifikasi   Notifikasi[]
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+}
+
+model Pengajuan {
+  id           String          @id @default(cuid())
+  jenis        JenisPengajuan
+  status       StatusPengajuan @default(PENDING)
+  pemohon      User            @relation(fields: [pemohonId], references: [id])
+  pemohonId    String
+  approverRole Role
+  lampiran     String?
+  catatan      String?
+  payload      Json
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+}
+
+model Kas {
+  id        String   @id @default(cuid())
+  periode   String
+  jenis     String
+  jumlah    Int
+  status    String?
+  deskripsi String?
+  bukti     String?
+  kk        KK?      @relation(fields: [kkId], references: [id])
+  kkId      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Kegiatan {
+  id        String   @id @default(cuid())
+  judul     String
+  deskripsi String?
+  tanggal   DateTime
+  lokasi    String?
+  rsvp      Json     @default("[]")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model ProgramKerja {
+  id        String   @id @default(cuid())
+  judul     String
+  deskripsi String?
+  bidang    String
+  status    String   @default("rencana")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Usaha {
+  id        String   @id @default(cuid())
+  nama      String
+  kategori  String
+  kontak    String
+  jamBuka   String?
+  deskripsi String?
+  aktif     Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Pengumuman {
+  id        String   @id @default(cuid())
+  judul     String
+  isi       String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Notifikasi {
+  id        String   @id @default(cuid())
+  user      User     @relation(fields: [userId], references: [id])
+  userId    String
+  pesan     String
+  dibaca    Boolean  @default(false)
+  createdAt DateTime @default(now())
+}

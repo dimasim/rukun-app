@@ -1,0 +1,17 @@
+{
+  "name": "rukun-app",
+  "private": true,
+  "scripts": {
+    "dev": "docker compose -f docker-compose.dev.yml up",
+    "build": "docker compose build",
+    "up": "docker compose up -d",
+    "prisma:generate": "pnpm --filter backend prisma generate",
+    "prisma:migrate": "pnpm --filter backend prisma migrate dev",
+    "prisma:studio": "pnpm --filter backend prisma studio",
+    "prisma:seed": "pnpm --filter backend prisma db seed"
+  },
+  "engines": {
+    "node": ">=20",
+    "pnpm": ">=8"
+  }
+}
